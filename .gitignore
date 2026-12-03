@@ -1,0 +1,111 @@
+
+# ==========================================
+# Smart Inventory & Order Management System
+# Java 21 | Spring Boot | Maven
+# ==========================================
+
+# HELP files
+HELP.md
+
+# ==========================================
+# Maven
+# ==========================================
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+application-local.yaml
+application-local.yml
+application-local.properties
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# ==========================================
+# Logs and temporary files
+# ==========================================
+*.log
+logs/
+temp/
+tmp/
+
+# ==========================================
+# Spring Boot generated files
+# ==========================================
+spring-boot-devtools.properties
+
+# ==========================================
+# Spring Tool Suite (STS) / Eclipse
+# ==========================================
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+
+# ==========================================
+# IntelliJ IDEA
+# ==========================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ==========================================
+# NetBeans
+# ==========================================
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ==========================================
+# Gradle
+# ==========================================
+.gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ==========================================
+# Visual Studio Code
+# ==========================================
+.vscode/
+
+# ==========================================
+# Operating System files
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# Database backups and local exports
+# ==========================================
+*.sql.bak
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# Coverage and test reports
+# ==========================================
+.coverage/
+coverage/
