@@ -88,7 +88,6 @@ public class SalesOrderService {
       }
 
       if (product.getPrice() == null || product.getPrice().signum() < 0) {
-
         throw new IllegalStateException("Product has an invalid price: " + product.getName());
       }
 
@@ -146,6 +145,29 @@ public class SalesOrderService {
     return salesOrderRepository.findByCustomerId(customerId, pageable).map(this::mapToResponse);
   }
 
+  // GET ORDERS BY CUSTOMER AND STATUS
+  public Page<SalesOrderResponse> getOrdersByCustomerAndStatus(
+      Long customerId, SalesOrderStatus status, Pageable pageable) {
+
+    if (customerId == null || customerId <= 0) {
+      throw new IllegalArgumentException("Customer ID must be positive");
+    }
+
+    if (status == null) {
+      throw new IllegalArgumentException("Sales order status is required");
+    }
+
+    validatePageable(pageable);
+
+    if (!customerRepository.existsById(customerId)) {
+      throw new EntityNotFoundException("Customer not found: " + customerId);
+    }
+
+    return salesOrderRepository
+        .findByCustomerIdAndStatus(customerId, status, pageable)
+        .map(this::mapToResponse);
+  }
+
   // GET ORDERS BY STATUS
   public Page<SalesOrderResponse> getOrdersByStatus(SalesOrderStatus status, Pageable pageable) {
 
@@ -159,7 +181,6 @@ public class SalesOrderService {
   }
 
   // CONFIRM SALES ORDER AND DEDUCT STOCK
-
   @Transactional
   public SalesOrderResponse confirmSalesOrder(Long id) {
 
@@ -206,7 +227,6 @@ public class SalesOrderService {
   }
 
   // CANCEL SALES ORDER AND RESTORE STOCK
-
   @Transactional
   public SalesOrderResponse cancelSalesOrder(Long id) {
 
@@ -269,12 +289,10 @@ public class SalesOrderService {
     }
 
     if (request.customerId() == null || request.customerId() <= 0) {
-
       throw new IllegalArgumentException("Customer ID must be positive.");
     }
 
     if (request.items() == null || request.items().isEmpty()) {
-
       throw new IllegalArgumentException("An order must contain at least one item.");
     }
 

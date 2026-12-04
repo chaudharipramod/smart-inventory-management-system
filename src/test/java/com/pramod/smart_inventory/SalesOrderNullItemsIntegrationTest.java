@@ -1,0 +1,80 @@
+package com.pramod.smart_inventory;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.pramod.smart_inventory.dto.SalesOrderRequest;
+import com.pramod.smart_inventory.entity.Customer;
+import com.pramod.smart_inventory.entity.Product;
+import com.pramod.smart_inventory.repository.CustomerRepository;
+import com.pramod.smart_inventory.repository.ProductRepository;
+import com.pramod.smart_inventory.repository.SalesOrderRepository;
+import com.pramod.smart_inventory.repository.StockMovementRepository;
+import com.pramod.smart_inventory.service.SalesOrderService;
+import java.math.BigDecimal;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class SalesOrderNullItemsIntegrationTest {
+
+  @Autowired private SalesOrderService salesOrderService;
+
+  @Autowired private CustomerRepository customerRepository;
+
+  @Autowired private ProductRepository productRepository;
+
+  @Autowired private SalesOrderRepository salesOrderRepository;
+
+  @Autowired private StockMovementRepository stockMovementRepository;
+
+  private Customer customer;
+  private Product product;
+
+  @BeforeEach
+  void setUp() {
+    customer = new Customer();
+    customer.setName("Null Items Customer");
+    customer.setEmail("null-items-" + UUID.randomUUID() + "@test.com");
+    customer.setActive(true);
+    customer = customerRepository.save(customer);
+
+    product = new Product();
+    product.setSku("NI-" + UUID.randomUUID().toString().substring(0, 8));
+    product.setName("Null Items Test Product");
+    product.setDescription("Null items integration test");
+    product.setPrice(new BigDecimal("100.00"));
+    product.setQuantity(20);
+    product.setMinimumStockLevel(3);
+    product.setActive(true);
+    product = productRepository.save(product);
+  }
+
+  @AfterEach
+  void tearDown() {
+    salesOrderRepository.deleteAll();
+    stockMovementRepository.deleteAll();
+    productRepository.deleteAll();
+    customerRepository.deleteAll();
+  }
+
+  @Test
+  void shouldRejectSalesOrderWithNullItems() {
+
+    SalesOrderRequest request =
+        new SalesOrderRequest(customer.getId(), null, "Null items integration test");
+
+    assertThrows(IllegalArgumentException.class, () -> salesOrderService.createSalesOrder(request));
+
+    assertEquals(0L, salesOrderRepository.count());
+
+    Product savedProduct = productRepository.findById(product.getId()).orElseThrow();
+
+    assertEquals(20, savedProduct.getQuantity());
+    assertEquals(0L, stockMovementRepository.count());
+  }
+}
